@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='grad' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%23667eea'/><stop offset='100%' style='stop-color:%23764ba2'/></linearGradient></defs><rect width='32' height='32' fill='url(%23grad)' rx='6'/><text x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='white'>₹</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        /* Hide scrollbar and cursor in expense list */
+        .expense-scroll {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            cursor: default;
+            /* Prevent text cursor */
+            -webkit-user-select: none;
+            /* Prevent text selection */
+            user-select: none;
+        }
+
+        .expense-scroll::-webkit-scrollbar {
+            display: none;
+            /* Chrome, Safari, Edge */
+        }
+
+        .expense-scroll {
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .expense-scroll table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .inputSearchBar {
+            outline: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1 class="head">Expense Tracker App</h1>
+
+        <div class="stats-container">
+            <div class="stat-card today-stat">
+                <div class="stat-label">Today's Total</div>
+                <div class="stat-value" id="today-total">0.00</div>
+            </div>
+            <div class="stat-card weekly-stat">
+                <div class="stat-label">This Week</div>
+                <div class="stat-value" id="weekly-total">0.00</div>
+            </div>
+            <div class="stat-card monthly-stat">
+                <div class="stat-label">This Month</div>
+                <div class="stat-value" id="monthly-total">0.00</div>
+            </div>
+        </div>
+    </header>
+
+    <section class="sec1">
+        <div>
+            <label for="category">Category:</label>
+            <select name="category" id="category">
+                <option value="transport">Transport</option>
+                <option value="food">Food</option>
+                <option value="electicity">Electricity</option>
+                <option value="daily">Daily Expense</option>
+                <option value="emi">EMI</option>
+                <option value="custom">Custom (Type your own)</option>
+            </select>
+            <div id="custom-category-div" style="display: none;">
+                <label for="custom-category">Custom Category:</label>
+                <input type="text" id="custom-category" placeholder="Enter custom category">
+            </div>
+        </div>
+
+        <div>
+            <label for="amount">Amount:</label>
+            <input type="number" name="amount" id="numInput">
+        </div>
+
+        <div>
+            <label for="date">Date:</label>
+            <input type="date" name="date" id="dateInput">
+        </div>
+
+        <div>
+            <button id="btnAdd">Add</button>
+        </div>
+    </section>
+
+    <main>
+
+        <h2>Expense List</h2>
+
+        <!-- Search and Filter section -->
+
+        <div class="search-bar-container">
+
+            <input type="text" class="inputSearchBar" placeholder="Search ...">
+
+            <button type="button" class="mag-btn" area-label="Search"><img
+                    src=https://cdn2.iconfinder.com/data/icons/simple-microphone-icon/512/Search_Icon-512.png
+                    class="magnifier"></button>
+
+        </div>
+
+        <div class="filter-section" id="filterSection">
+            <button class="filter-btn" id="filterBtn">
+                <span class="buttonTxt">Filter</span>
+                <span class="gtIcon">&gt;</span>
+            </button>
+
+            <!-- this bar is hidden until section has class "open" -->
+            <div id="filterBar" class="filter-bar">
+
+                <div class="option-section">
+                    <button class="filter-option" data-drop="dateMenu">Date <span>▾</span></button>
+                    <div id="dateMenu" class="dropdown">
+                        <button>All</button>
+                        <button>Today</button>
+                        <button>This week</button>
+                        <button>This month</button>
+                        <button>Custom</button>
+                    </div>
+                </div>
+
+                <div class="option-section">
+                    <button class="filter-option" data-drop="amountMenu">Amount <span>▾</span></button>
+                    <div id="amountMenu" class="dropdown">
+                        <button>All</button>
+                        <button>Less than 100</button>
+                        <button>100 - 1000</button>
+                    </div>
+                </div>
+
+                <div class="option-section">
+                    <button class="filter-option" data-drop="categoryMenu">Category <span>▾</span></button>
+                    <div id="categoryMenu" class="dropdown">
+                        <button>Transport</button>
+                        <button>Food</button>
+                        <button>Electicity</button>
+                        <button>Emi</button>
+                        <button>Daily Expenses</button>
+                        <button>Custom</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Scrollable Table Container -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+                <tbody id="expense-table-body">
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td>Total:</td>
+                        <td id="total-amount"></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </main>
+
+    <!-- Javascript-->
+    <script src="script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('Service Worker Registered', reg))
+                .catch(err => console.error('Service Worker registration failed:', err));
+        }
+    </script>
+</body>
+
+</html>
